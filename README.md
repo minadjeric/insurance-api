@@ -7,14 +7,14 @@ It covers full CRUD operations with input validation, consistent error responses
 
 - Java 17
 - Spring Boot 4 (Web MVC, Data JPA, Validation)
-- H2 in-memory database (no setup needed — the app runs out of the box)
+- H2 in-memory database (no setup needed - the app runs out of the box)
 - JUnit 5 + MockMvc integration tests
 - Maven (wrapper included)
 - GitHub Actions CI
 
 ## Getting started
 
-Requirements: JDK 17+. Maven is not required — the project ships with the Maven wrapper.
+Requirements: JDK 17+. Maven is not required - the project ships with the Maven wrapper.
 
 ```bash
 # run the application
@@ -28,7 +28,7 @@ On Windows use `mvnw.cmd` instead of `./mvnw`.
 
 The API starts on `http://localhost:8080` with sample data loaded from [data.sql](src/main/resources/data.sql).
 A small built-in UI at `http://localhost:8080/` lists clients and policies: click a client to filter their
-policies, add or edit clients, and add or remove policies — no extra tooling, plain HTML/JS over the API.
+policies, add or edit clients, and add or remove policies - no extra tooling, plain HTML/JS over the API.
 The H2 console is available at `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:insurancedb`, user `sa`, empty password).
 
 ## API endpoints
@@ -83,9 +83,9 @@ The rule lives in `ClientService` and is covered by an integration test
 
 The API returns structured JSON errors:
 
-- `400 Bad Request` — validation failures, with a `fieldErrors` map per field
-- `404 Not Found` — unknown client or policy id
-- `409 Conflict` — duplicate unique values (email, policy number), or deleting a client that still has policies
+- `400 Bad Request` - validation failures, with a `fieldErrors` map per field
+- `404 Not Found` - unknown client or policy id
+- `409 Conflict` - duplicate unique values (email, policy number), or deleting a client that still has policies
 
 ## Tests
 

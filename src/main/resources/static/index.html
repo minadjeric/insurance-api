@@ -317,7 +317,7 @@
     if (!res.ok) {
       let msg = data && data.message ? data.message : `Request failed (${res.status})`;
       if (data && data.fieldErrors) {
-        msg += ' — ' + Object.entries(data.fieldErrors).map(([f, e]) => `${f}: ${e}`).join('; ');
+        msg += ' - ' + Object.entries(data.fieldErrors).map(([f, e]) => `${f}: ${e}`).join('; ');
       }
       throw new Error(msg);
     }
