@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Insurance Ledger</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F4F5F2;
+    --panel: #FFFFFF;
+    --ink: #1C2B3A;
+    --ink-soft: #5C6B7A;
+    --line: #DDE1DA;
+    --accent: #2E6E5E;
+    --accent-soft: #E4EEEB;
+    --gold: #8A6D23;
+    --gold-soft: #F6EED6;
+    --danger: #9C3A2E;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  header {
+    border-bottom: 2px solid var(--ink);
+    padding: 24px 24px 18px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  h1 {
+    font-family: "Spectral", serif;
+    font-weight: 600;
+    font-size: 26px;
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  #summary { color: var(--ink-soft); }
+  main {
+    display: grid;
+    grid-template-columns: minmax(300px, 380px) 1fr;
+    gap: 24px;
+    padding: 24px;
+    max-width: 1180px;
+    margin: 0 auto;
+    align-items: start;
+  }
+  @media (max-width: 860px) {
+    main { grid-template-columns: 1fr; padding: 16px; }
+    header { padding: 18px 16px 12px; }
+  }
+  h2 {
+    font-family: "Spectral", serif;
+    font-weight: 500;
+    font-size: 19px;
+    margin: 0 0 12px;
+  }
+  h3 {
+    font-family: "Spectral", serif;
+    font-weight: 500;
+    font-size: 16px;
+    margin: 0 0 10px;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+  }
+  .panel + .panel { margin-top: 16px; }
+  .panel.pad { padding: 14px; }
+  .table-wrap { overflow-x: auto; }
+
+  /* Clients list */
+  #clients { list-style: none; margin: 0; padding: 0; }
+  #clients li { border-bottom: 1px solid var(--line); display: flex; align-items: stretch; }
+  #clients li:last-child { border-bottom: 0; }
+  .pick {
+    all: unset;
+    flex: 1;
+    min-width: 0;
+    padding: 10px 12px;
+    cursor: pointer;
+  }
+  .pick:hover { background: var(--accent-soft); }
+  .pick:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  li.selected .pick { background: var(--accent); color: #fff; }
+  li.selected .email, li.selected .totals { color: #D7E5E0; }
+  .client-name { font-weight: 600; }
+  .email, .totals { display: block; color: var(--ink-soft); font-size: 13px; }
+  .tier {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 0 8px;
+    border: 1px solid var(--gold);
+    border-radius: 999px;
+    background: var(--gold-soft);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 600;
+    vertical-align: 2px;
+  }
+  .row-actions {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 10px 0 4px;
+  }
+  .link {
+    all: unset;
+    cursor: pointer;
+    font-size: 12.5px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .link.danger { color: var(--danger); }
+  .link:hover { text-decoration: underline; }
+  .link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* Policies table */
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; min-width: 560px; }
+  th {
+    text-align: left;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink-soft);
+    border-bottom: 2px solid var(--ink);
+    padding: 9px 12px;
+    white-space: nowrap;
+  }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  tr:last-child td { border-bottom: 0; }
+  td.premium, th.premium { text-align: right; }
+  td.policy-no { white-space: nowrap; }
+  .type {
+    display: inline-block;
+    padding: 1px 9px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    color: var(--accent);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+  .note { padding: 24px 14px; color: var(--ink-soft); text-align: center; }
+  .panel-head { display: flex; align-items: baseline; }
+  #reset {
+    all: unset; cursor: pointer; color: var(--accent);
+    font-weight: 500; margin-left: 10px; font-size: 14px;
+  }
+  #reset:hover { text-decoration: underline; }
+  #reset:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  #reset[hidden], #policy-section[hidden], .form-error[hidden], #cancel-edit[hidden] { display: none; }
+
+  /* Forms */
+  form .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  form .grid .full { grid-column: 1 / -1; }
+  label { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink-soft); margin-bottom: 3px; }
+  input, select {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--line);
+    background: #fff;
+    font: inherit;
+    color: var(--ink);
+  }
+  input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .form-foot { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+  .btn {
+    all: unset;
+    cursor: pointer;
+    background: var(--accent);
+    color: #fff;
+    font-weight: 500;
+    padding: 7px 16px;
+  }
+  .btn:hover { background: #255A4D; }
+  .btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .form-error { color: var(--danger); font-size: 13.5px; margin: 10px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Insurance Ledger</h1>
+  <span id="summary">Loading…</span>
+</header>
+
+<main>
+  <section>
+    <h2>Clients</h2>
+    <div class="panel">
+      <ul id="clients"></ul>
+      <div class="note" id="clients-note" hidden>No clients yet. Add the first one below.</div>
+    </div>
+
+    <div class="panel pad">
+      <h3 id="client-form-title">Add a client</h3>
+      <form id="client-form">
+        <div class="grid">
+          <div>
+            <label for="cf-first">First name</label>
+            <input id="cf-first" required>
+          </div>
+          <div>
+            <label for="cf-last">Last name</label>
+            <input id="cf-last" required>
+          </div>
+          <div class="full">
+            <label for="cf-email">Email</label>
+            <input id="cf-email" type="email" required>
+          </div>
+          <div>
+            <label for="cf-dob">Date of birth</label>
+            <input id="cf-dob" type="date">
+          </div>
+        </div>
+        <div class="form-foot">
+          <button class="btn" id="client-submit">Add client</button>
+          <button type="button" class="link" id="cancel-edit" hidden>Cancel</button>
+        </div>
+        <p class="form-error" id="client-error" hidden></p>
+      </form>
+    </div>
+  </section>
+
+  <section>
+    <div class="panel-head">
+      <h2 id="policies-title">All policies</h2>
+      <button id="reset" hidden>Show all</button>
+    </div>
+    <div class="panel table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Policy number</th>
+            <th>Type</th>
+            <th>Holder</th>
+            <th>Valid</th>
+            <th class="premium">Premium</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="policies"></tbody>
+      </table>
+      <div class="note" id="policies-note" hidden></div>
+    </div>
+
+    <div class="panel pad" id="policy-section" hidden>
+      <h3 id="policy-form-title">Add a policy</h3>
+      <form id="policy-form">
+        <div class="grid">
+          <div>
+            <label for="pf-number">Policy number</label>
+            <input id="pf-number" required placeholder="POL-2026-0005">
+          </div>
+          <div>
+            <label for="pf-type">Type</label>
+            <select id="pf-type">
+              <option>AUTO</option>
+              <option>HEALTH</option>
+              <option>LIFE</option>
+              <option>PROPERTY</option>
+              <option>TRAVEL</option>
+            </select>
+          </div>
+          <div>
+            <label for="pf-premium">Premium</label>
+            <input id="pf-premium" type="number" step="0.01" min="0.01" required>
+          </div>
+          <div></div>
+          <div>
+            <label for="pf-start">Start date</label>
+            <input id="pf-start" type="date" required>
+          </div>
+          <div>
+            <label for="pf-end">End date</label>
+            <input id="pf-end" type="date" required>
+          </div>
+        </div>
+        <div class="form-foot">
+          <button class="btn">Add policy</button>
+        </div>
+        <p class="form-error" id="policy-error" hidden></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script>
+  const state = { clients: [], policies: [], selectedId: null, editingId: null };
+
+  const $ = id => document.getElementById(id);
+  const money = n => Number(n).toLocaleString('en-GB', { minimumFractionDigits: 2 });
+
+  // Date of birth must be in the past: the picker stops at yesterday
+  {
+    const yesterday = new Date(Date.now() - 24 * 60 * 60 * 1000);
+    $('cf-dob').max = yesterday.toISOString().split('T')[0];
+  }
+
+  async function api(method, url, body) {
+    const res = await fetch(url, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (res.status === 204) return null;
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      let msg = data && data.message ? data.message : `Request failed (${res.status})`;
+      if (data && data.fieldErrors) {
+        msg += ' — ' + Object.entries(data.fieldErrors).map(([f, e]) => `${f}: ${e}`).join('; ');
+      }
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  function showError(el, err) { el.textContent = err.message; el.hidden = false; }
+  function clearError(el) { el.hidden = true; }
+
+  function renderClients() {
+    const list = $('clients');
+    list.innerHTML = '';
+    $('clients-note').hidden = state.clients.length > 0;
+    for (const c of state.clients) {
+      const li = document.createElement('li');
+      if (c.id === state.selectedId) li.classList.add('selected');
+
+      const pick = document.createElement('button');
+      pick.className = 'pick';
+      pick.innerHTML = `<span class="client-name"></span><span class="email"></span><span class="totals"></span>`;
+      pick.querySelector('.client-name').textContent = `${c.firstName} ${c.lastName}`;
+      if (c.tier === 'GOLD') {
+        const badge = document.createElement('span');
+        badge.className = 'tier';
+        badge.textContent = 'Gold';
+        pick.querySelector('.client-name').appendChild(badge);
+      }
+      pick.querySelector('.email').textContent = c.email;
+      pick.querySelector('.totals').textContent = `Total premium: ${money(c.totalPremium)}`;
+      pick.addEventListener('click', () => select(c.id));
+
+      const actions = document.createElement('span');
+      actions.className = 'row-actions';
+      const edit = document.createElement('button');
+      edit.className = 'link';
+      edit.textContent = 'Edit';
+      edit.addEventListener('click', () => startEdit(c));
+      const del = document.createElement('button');
+      del.className = 'link danger';
+      del.textContent = 'Delete';
+      del.addEventListener('click', () => removeClient(c));
+      actions.append(edit, del);
+
+      li.append(pick, actions);
+      list.appendChild(li);
+    }
+  }
+
+  function renderPolicies() {
+    const rows = state.selectedId == null
+      ? state.policies
+      : state.policies.filter(p => p.client && p.client.id === state.selectedId);
+    const tbody = $('policies');
+    tbody.innerHTML = '';
+    const note = $('policies-note');
+    note.hidden = rows.length > 0;
+    if (rows.length === 0) {
+      note.textContent = state.selectedId == null
+        ? 'No policies yet.'
+        : 'No policies for this client yet. Add the first one below.';
+    }
+    for (const p of rows) {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td class="policy-no"></td><td><span class="type"></span></td><td></td><td></td><td class="premium"></td><td></td>`;
+      const tds = tr.querySelectorAll('td');
+      tds[0].textContent = p.policyNumber;
+      tr.querySelector('.type').textContent = p.type;
+      tds[2].textContent = p.client ? `${p.client.firstName} ${p.client.lastName}` : '';
+      tds[3].textContent = `${p.startDate} to ${p.endDate}`;
+      tds[4].textContent = money(p.premium);
+      const del = document.createElement('button');
+      del.className = 'link danger';
+      del.textContent = 'Remove';
+      del.addEventListener('click', () => removePolicy(p));
+      tds[5].appendChild(del);
+      tbody.appendChild(tr);
+    }
+  }
+
+  function renderSelection() {
+    const selected = state.clients.find(c => c.id === state.selectedId);
+    $('policies-title').textContent = selected
+      ? `Policies of ${selected.firstName} ${selected.lastName}`
+      : 'All policies';
+    $('reset').hidden = !selected;
+    $('policy-section').hidden = !selected;
+    if (selected) $('policy-form-title').textContent = `Add a policy for ${selected.firstName}`;
+  }
+
+  function select(id) {
+    state.selectedId = state.selectedId === id ? null : id;
+    renderClients();
+    renderPolicies();
+    renderSelection();
+  }
+
+  /* --- Client form (add / edit) --- */
+  function startEdit(c) {
+    state.editingId = c.id;
+    $('client-form-title').textContent = `Edit ${c.firstName} ${c.lastName}`;
+    $('client-submit').textContent = 'Save changes';
+    $('cancel-edit').hidden = false;
+    $('cf-first').value = c.firstName;
+    $('cf-last').value = c.lastName;
+    $('cf-email').value = c.email;
+    $('cf-dob').value = c.dateOfBirth || '';
+    $('cf-first').focus();
+  }
+
+  function resetClientForm() {
+    state.editingId = null;
+    $('client-form').reset();
+    $('client-form-title').textContent = 'Add a client';
+    $('client-submit').textContent = 'Add client';
+    $('cancel-edit').hidden = true;
+    clearError($('client-error'));
+  }
+
+  $('cancel-edit').addEventListener('click', resetClientForm);
+
+  $('client-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    clearError($('client-error'));
+    const body = {
+      firstName: $('cf-first').value.trim(),
+      lastName: $('cf-last').value.trim(),
+      email: $('cf-email').value.trim(),
+      dateOfBirth: $('cf-dob').value || null,
+    };
+    try {
+      if (state.editingId == null) {
+        await api('POST', '/api/clients', body);
+      } else {
+        await api('PUT', `/api/clients/${state.editingId}`, body);
+      }
+      resetClientForm();
+      await load();
+    } catch (err) {
+      showError($('client-error'), err);
+    }
+  });
+
+  async function removeClient(c) {
+    if (!confirm(`Delete ${c.firstName} ${c.lastName}?`)) return;
+    clearError($('client-error'));
+    try {
+      await api('DELETE', `/api/clients/${c.id}`);
+      if (state.selectedId === c.id) state.selectedId = null;
+      if (state.editingId === c.id) resetClientForm();
+      await load();
+    } catch (err) {
+      showError($('client-error'), err);
+    }
+  }
+
+  /* --- Policy form --- */
+  $('policy-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    clearError($('policy-error'));
+    const body = {
+      policyNumber: $('pf-number').value.trim(),
+      type: $('pf-type').value,
+      premium: $('pf-premium').value,
+      startDate: $('pf-start').value,
+      endDate: $('pf-end').value,
+      clientId: state.selectedId,
+    };
+    try {
+      await api('POST', '/api/policies', body);
+      $('policy-form').reset();
+      await load();
+    } catch (err) {
+      showError($('policy-error'), err);
+    }
+  });
+
+  async function removePolicy(p) {
+    if (!confirm(`Remove policy ${p.policyNumber}?`)) return;
+    try {
+      await api('DELETE', `/api/policies/${p.id}`);
+      await load();
+    } catch (err) {
+      $('policies-note').hidden = false;
+      $('policies-note').textContent = err.message;
+    }
+  }
+
+  /* --- Load everything --- */
+  $('reset').addEventListener('click', () => select(state.selectedId));
+
+  async function load() {
+    try {
+      const [clients, policies] = await Promise.all([
+        api('GET', '/api/clients'),
+        api('GET', '/api/policies'),
+      ]);
+      state.clients = clients;
+      state.policies = policies;
+      if (state.selectedId != null && !clients.some(c => c.id === state.selectedId)) {
+        state.selectedId = null;
+      }
+      const gold = clients.filter(c => c.tier === 'GOLD').length;
+      $('summary').textContent =
+        `${clients.length} clients (${gold} gold), ${policies.length} policies`;
+      renderClients();
+      renderPolicies();
+      renderSelection();
+    } catch (e) {
+      $('summary').textContent = 'API not reachable';
+      $('policies-note').hidden = false;
+      $('policies-note').textContent = 'Could not load data. Start the application, then reload this page.';
+    }
+  }
+
+  load();
+</script>
+</body>
+</html>
