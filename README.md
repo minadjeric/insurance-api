@@ -1,5 +1,7 @@
 # Insurance API
 
+[![CI](https://github.com/minadjeric/insurance-api/actions/workflows/ci.yml/badge.svg)](https://github.com/minadjeric/insurance-api/actions/workflows/ci.yml)
+
 A REST API for managing insurance clients and their policies, built with Java and Spring Boot.
 It covers full CRUD operations with input validation, consistent error responses and integration tests.
 
