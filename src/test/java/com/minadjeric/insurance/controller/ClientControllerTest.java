@@ -1,5 +1,6 @@
 package com.minadjeric.insurance.controller;
 
+import com.minadjeric.insurance.TestcontainersConfiguration;
 import com.minadjeric.insurance.dto.PolicyRequest;
 import com.minadjeric.insurance.model.Client;
 import com.minadjeric.insurance.model.PolicyType;
@@ -7,6 +8,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.context.annotation.Import;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.http.MediaType;
@@ -26,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
+@Import(TestcontainersConfiguration.class)
 class ClientControllerTest {
 
     @Autowired

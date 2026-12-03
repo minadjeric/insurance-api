@@ -9,29 +9,51 @@ It covers full CRUD operations with input validation, consistent error responses
 
 - Java 17
 - Spring Boot 4 (Web MVC, Data JPA, Validation)
-- H2 in-memory database (no setup needed - the app runs out of the box)
-- JUnit 5 + MockMvc integration tests
+- PostgreSQL 17 in Docker, started automatically via Docker Compose
+- Flyway database migrations
+- JUnit 5 + MockMvc integration tests against a real PostgreSQL (Testcontainers)
+- H2 profile for running without Docker
 - Maven (wrapper included)
 - GitHub Actions CI
 
 ## Getting started
 
-Requirements: JDK 17+. Maven is not required - the project ships with the Maven wrapper.
+Requirements: JDK 17+ and Docker. Maven is not required - the project ships with the Maven wrapper.
 
 ```bash
-# run the application
+# run the application (starts PostgreSQL from compose.yaml automatically)
 ./mvnw spring-boot:run
 
-# run the tests
+# run the tests (each run uses a throwaway PostgreSQL container)
 ./mvnw test
 ```
 
 On Windows use `mvnw.cmd` instead of `./mvnw`.
 
-The API starts on `http://localhost:8080` with sample data loaded from [data.sql](src/main/resources/data.sql).
+The API starts on `http://localhost:8080`. The database schema and sample data come from the Flyway
+migrations in [db/migration](src/main/resources/db/migration). Data is kept in a Docker volume between restarts.
+
 A small built-in UI at `http://localhost:8080/` lists clients and policies: click a client to filter their
 policies, add or edit clients, and add or remove policies - no extra tooling, plain HTML/JS over the API.
-The H2 console is available at `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:insurancedb`, user `sa`, empty password).
+
+### Running without Docker
+
+Activate the `h2` profile to use an in-memory H2 database instead (data is reset on every restart):
+
+```bash
+./mvnw spring-boot:run -Dspring-boot.run.profiles=h2
+
+# tests on H2 (macOS/Linux)
+SPRING_PROFILES_ACTIVE=h2 ./mvnw test
+```
+
+```powershell
+# tests on H2 (Windows PowerShell)
+$env:SPRING_PROFILES_ACTIVE="h2"; .\mvnw.cmd test
+```
+
+With the `h2` profile the H2 console is available at `http://localhost:8080/h2-console`
+(JDBC URL: `jdbc:h2:mem:insurancedb`, user `sa`, empty password).
 
 ## API endpoints
 
@@ -91,8 +113,9 @@ The API returns structured JSON errors:
 
 ## Tests
 
-Integration tests exercise the full HTTP → controller → service → repository → database flow
-with MockMvc and a rollback per test:
+Integration tests exercise the full HTTP, controller, service, repository and database flow
+with MockMvc and a rollback per test. They run against a real PostgreSQL started by
+[Testcontainers](https://testcontainers.com/), with the same Flyway migrations as the application:
 
 ```bash
 ./mvnw test
