@@ -1,5 +1,3 @@
--- Sample data loaded on startup (H2 in-memory database)
-
 INSERT INTO clients (first_name, last_name, email, date_of_birth) VALUES
     ('Ana', 'Petrovic', 'ana.petrovic@example.com', '1990-04-12'),
     ('Marko', 'Jovanovic', 'marko.jovanovic@example.com', '1985-11-03'),
